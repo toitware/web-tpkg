@@ -110,6 +110,7 @@ class WelcomeView extends React.Component<WelcomeProps, WelcomeState> {
   }
   render() {
     const state: WelcomeState = this.state || {};
+    const packages = this.props.packages;
     return (
       <>
         <Grid container className={this.props.classes.container}>
@@ -138,51 +139,28 @@ class WelcomeView extends React.Component<WelcomeProps, WelcomeState> {
                   })}
               </Grid>
             ) : (
-              state.indexes &&
-              this.props.packages && (
+              state.indexes?.length > 0 &&
+              packages && (
                 <Carousel className={this.props.classes.carousel}>
-                  <Grid container spacing={2} key={0}>
-                    <PackageCard
-                      width={6}
-                      name={this.props.packages[state.indexes[0]].result?.package.name || ""}
-                      url={this.props.packages[state.indexes[0]].result?.package.url || ""}
-                      version={this.props.packages[state.indexes[0]].result?.package.latestVersion || ""}
-                      description={this.props.packages[state.indexes[0]].result?.package.description || ""}
-                    />
-                    <PackageCard
-                      width={6}
-                      name={this.props.packages[state.indexes[1]].result?.package.name || ""}
-                      url={this.props.packages[state.indexes[1]].result?.package.url || ""}
-                      version={this.props.packages[state.indexes[1]].result?.package.latestVersion || ""}
-                      description={this.props.packages[state.indexes[1]].result?.package.description || ""}
-                    />
-                  </Grid>
-                  <Grid container spacing={2} key={1}>
-                    <PackageCard
-                      width={6}
-                      name={this.props.packages[state.indexes[2]].result?.package.name || ""}
-                      url={this.props.packages[state.indexes[2]].result?.package.url || ""}
-                      version={this.props.packages[state.indexes[2]].result?.package.latestVersion || ""}
-                      description={this.props.packages[state.indexes[2]].result?.package.description || ""}
-                    />
-                    <PackageCard
-                      width={6}
-                      name={this.props.packages[state.indexes[3]].result?.package.name || ""}
-                      url={this.props.packages[state.indexes[3]].result?.package.url || ""}
-                      version={this.props.packages[state.indexes[3]].result?.package.latestVersion || ""}
-                      description={this.props.packages[state.indexes[3]].result?.package.description || ""}
-                    />
-                  </Grid>
-
-                  <Grid container spacing={2} key={2}>
-                    <PackageCard
-                      width={6}
-                      name={this.props.packages[state.indexes[4]].result?.package.name || ""}
-                      url={this.props.packages[state.indexes[4]].result?.package.url || ""}
-                      version={this.props.packages[state.indexes[4]].result?.package.latestVersion || ""}
-                      description={this.props.packages[state.indexes[4]].result?.package.description || ""}
-                    />
-                  </Grid>
+                  {
+                    // Two packages per page.
+                    state.indexes
+                      .filter((_, i) => i % 2 === 0)
+                      .map((_, page) => (
+                        <Grid container spacing={2} key={page}>
+                          {state.indexes.slice(page * 2, page * 2 + 2).map((element) => (
+                            <PackageCard
+                              width={6}
+                              name={packages[element].result?.package.name || ""}
+                              url={packages[element].result?.package.url || ""}
+                              version={packages[element].result?.package.latestVersion || ""}
+                              description={packages[element].result?.package.description || ""}
+                              key={element}
+                            />
+                          ))}
+                        </Grid>
+                      ))
+                  }
                 </Carousel>
               )
             )}

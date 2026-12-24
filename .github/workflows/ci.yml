@@ -8,7 +8,7 @@ on:
 env:
   BUILD_DIR: build
   HAS_PROTOBUF: false
-  RUN_TESTS: false
+  RUN_TESTS: true
   ARTIFACT_EXTENSION: tgz
 
 jobs:

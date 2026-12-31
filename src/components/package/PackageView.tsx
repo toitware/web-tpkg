@@ -68,6 +68,7 @@ interface PackageState {
   pkgs?: Version[];
   currentPkgIndex?: number;
   version: string;
+  error?: string;
 }
 
 class PackageView extends React.Component<PackageProps, PackageState> {
@@ -76,15 +77,23 @@ class PackageView extends React.Component<PackageProps, PackageState> {
     pkgs: undefined,
     currentPkgIndex: undefined,
     version: "",
+    error: undefined,
   };
 
   async componentDidMount() {
     const pathName = this.props.history.location.pathname;
-    const url = pathName.split("package/")[1];
+    const url = pathName.split("package/")[1] || "";
     const urlWithoutVersion = url.split("@v")[0];
     const version = url.split("@v")[1];
     try {
       const responseVersions = await fetch(API_URL + "v1/packages/" + urlWithoutVersion + "/versions");
+      if (responseVersions.status === 404) {
+        this.setState({ error: `There is no package '${decodeURIComponent(urlWithoutVersion)}'.` });
+        return;
+      }
+      if (!responseVersions.ok) {
+        throw new Error(responseVersions.statusText);
+      }
       const text = await responseVersions.text();
       const split = await text.split("\n");
       const filter = await split.filter((line) => {
@@ -107,6 +116,7 @@ class PackageView extends React.Component<PackageProps, PackageState> {
       });
     } catch (error) {
       console.log("Error fetching", error);
+      this.setState({ error: "Failed to load the package. Please try again later." });
     }
   }
 
@@ -116,6 +126,18 @@ class PackageView extends React.Component<PackageProps, PackageState> {
   }
 
   render() {
+    if (this.state.error !== undefined) {
+      return (
+        <>
+          <Grid container className={this.props.classes.grid}>
+            <Grid item xs={12}>
+              <Typography variant="h5">{this.state.error}</Typography>
+            </Grid>
+          </Grid>
+          <Footer />
+        </>
+      );
+    }
     let pkg: Package | undefined = undefined;
     // If we didn't find the version default to latest.
     const currentPkgIndex =
